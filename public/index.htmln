@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Secret Chat</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- HOME PAGE -->
+
+<div class="card" id="homePage">
+
+<div class="logo">
+🔒
+</div>
+
+<h1>Secret Chat</h1>
+
+<p class="subtitle">
+End-to-end encrypted • Zero knowledge • Private
+</p>
+
+<div class="top-tabs">
+
+<button class="active" onclick="openTemporary()">
+Temporary Chat
+</button>
+
+<button onclick="openPermanent()">
+Permanent Account
+</button>
+
+</div>
+
+<div class="mini-tabs">
+
+<button class="active">
+Create
+</button>
+
+<button onclick="joinRoom()">
+Join
+</button>
+
+<button onclick="openContacts()">
+Contacts
+</button>
+
+</div>
+
+<input
+type="text"
+id="nickname"
+placeholder="Your nickname (optional)"
+>
+
+<div class="users-box">
+👥 2 Users (Private Duo)
+</div>
+
+<button class="main-btn" onclick="createRoom()">
+Create Secret Room
+</button>
+
+<p class="footer">
+Messages encrypted with AES-256-GCM
+</p>
+
+</div>
+
+<!-- ROOM PAGE -->
+
+<div class="card hidden" id="roomPage">
+
+<div class="share-icon">
+🔗
+</div>
+
+<p class="share-text">
+Share this 4-digit passcode with your partner to start chatting:
+</p>
+
+<h2 id="roomCode">
+0000
+</h2>
+
+<p class="small-text">
+This code is linked to your end-to-end encryption key.
+</p>
+
+<button class="main-btn" onclick="shareRoom()">
+Share Link
+</button>
+
+<button class="chat-btn" onclick="startChat()">
+Start Chatting
+</button>
+
+</div>
+
+<!-- CHAT PAGE -->
+
+<div class="chat-page hidden" id="chatPage">
+
+<div class="chat-top">
+Secret Chat
+<div class="chat-top">
+
+<div>
+
+<h3>Secret Chat</h3>
+
+<p id="statusText">
+Online
+</p>
+
+</div>
+
+<div class="top-actions">
+
+<button onclick="leaveChat()">
+Leave
+</button>
+
+<button onclick="closeChat()">
+✕
+</button>
+
+</div>
+
+</div>
+
+<div id="messages"></div>
+
+<div class="chat-input">
+
+<input
+type="text"
+id="messageInput"
+placeholder="Type Message"
+>
+
+<button onclick="sendMessage()">
+➤
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+
+<script src="app.js"></script>
+
+</body>
+</html>
