@@ -20,7 +20,7 @@ content="width=device-width, initial-scale=1.0">
 
 <!-- HOME PAGE -->
 
-<div class="card" id="homePage">
+<div class="card" id="homeScreen">
 
 <div class="logo">
 🔒
@@ -46,11 +46,16 @@ Permanent Account
 
 <div class="mini-tabs">
 
-<button class="active">
+<button
+class="active"
+id="createBtn"
+>
 Create
 </button>
 
-<button onclick="openJoinModal()">
+<button
+id="joinBtn"
+>
 Join
 </button>
 
@@ -63,19 +68,12 @@ Contacts
 <input
 type="text"
 id="nickname"
-placeholder="Your nickname (optional)"
->
+placeholder="Your nickname"
+/>
 
 <div class="users-box">
 👥 2 Users (Private Duo)
 </div>
-
-<button
-class="main-btn"
-onclick="createRoom()"
->
-Create Secret Room
-</button>
 
 <p class="footer">
 Messages encrypted with AES-256-GCM
@@ -83,78 +81,60 @@ Messages encrypted with AES-256-GCM
 
 </div>
 
-<!-- ROOM PAGE -->
-
-<div class="card hidden fade-page" id="roomPage">
-
-<div class="share-icon">
-🔗
-</div>
-
-<p class="share-text">
-Share this 4-digit passcode with your partner
-</p>
-
-<h2 id="roomCode">
-0000
-</h2>
-
-<p class="small-text">
-This code is linked to your encryption key
-</p>
-
-<button
-class="main-btn"
-onclick="copyRoomCode()"
->
-Copy Room Code
-</button>
-
-<button
-class="chat-btn"
-onclick="startChat()"
->
-Start Chatting
-</button>
-
-</div>
-
 <!-- CHAT PAGE -->
 
-<div class="chat-page hidden fade-page" id="chatPage">
+<div
+class="chat-page hidden"
+id="chatScreen"
+>
 
 <div class="chat-top">
 
 <div>
 
-<h3>Secret Chat</h3>
+<h3>
+Secret Chat
+</h3>
 
-<p>
-Online
+<p id="onlineUsers">
+Online:
 </p>
 
 </div>
 
 <div class="top-actions">
 
-<button onclick="leaveChat()">
+<button id="leaveBtn">
 Leave
 </button>
 
-<button onclick="closeChat()">
-✕
-</button>
-
 </div>
 
 </div>
+
+<!-- ROOM CODE -->
+
+<div class="room-bar">
+
+Room Code:
+<span id="roomCode">
+0000
+</span>
+
+</div>
+
+<!-- MESSAGES -->
 
 <div id="messages"></div>
 
-<div id="typingIndicator"></div>
+<!-- TYPING -->
+
+<div id="typingText"></div>
+
+<!-- INPUT -->
 
 <div
-class="chat-input hidden"
+class="chat-input"
 id="chatInputBox"
 >
 
@@ -163,45 +143,10 @@ type="text"
 id="messageInput"
 placeholder="Type Message"
 autocomplete="off"
->
+/>
 
-<button onclick="sendMessage()">
+<button id="sendBtn">
 ➤
-</button>
-
-</div>
-
-</div>
-
-<!-- JOIN MODAL -->
-
-<div
-class="join-modal hidden"
-id="joinModal"
->
-
-<div class="join-box">
-
-<h2>Join Secret Room</h2>
-
-<input
-type="text"
-id="joinRoomInput"
-placeholder="Enter 4-digit Code"
->
-
-<button
-class="main-btn"
-onclick="joinRoomConfirm()"
->
-Join Chat
-</button>
-
-<button
-class="close-btn"
-onclick="closeJoinModal()"
->
-Cancel
 </button>
 
 </div>
@@ -215,4 +160,5 @@ Cancel
 <script src="app.js"></script>
 
 </body>
+
 </html>

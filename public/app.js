@@ -1,237 +1,187 @@
 const socket = io();
 
-let currentRoom = "";
+const createBtn = document.getElementById("createBtn");
+const joinBtn = document.getElementById("joinBtn");
 
-const homePage =
-document.getElementById("homePage");
+const homeScreen = document.getElementById("homeScreen");
+const chatScreen = document.getElementById("chatScreen");
 
-const roomPage =
-document.getElementById("roomPage");
+const roomCodeText = document.getElementById("roomCode");
+const messages = document.getElementById("messages");
 
-const chatPage =
-document.getElementById("chatPage");
+const messageInput = document.getElementById("messageInput");
+const sendBtn = document.getElementById("sendBtn");
 
-const chatInputBox =
-document.getElementById("chatInputBox");
+const typingText = document.getElementById("typingText");
+const onlineUsers = document.getElementById("onlineUsers");
 
-const messages =
-document.getElementById("messages");
+const leaveBtn = document.getElementById("leaveBtn");
 
-function createRoom(){
+let room = "";
+let username = "";
 
-const code =
-Math.floor(1000 + Math.random() * 9000);
-
-currentRoom = code.toString();
-
-document.getElementById("roomCode")
-.innerText = currentRoom;
-
-socket.emit("join-room", currentRoom);
-
-homePage.classList.add("hidden");
-
-roomPage.classList.remove("hidden");
-
+function generateRoomCode() {
+    return Math.floor(1000 + Math.random() * 9000).toString();
 }
 
-function startChat(){
+createBtn.onclick = () => {
 
-roomPage.classList.add("hidden");
+    username = prompt("Enter Your Name");
 
-chatPage.classList.remove("hidden");
+    if (!username) return;
 
-chatInputBox.classList.remove("hidden");
+    room = generateRoomCode();
 
-addSystemMessage(
-"Room Created • Waiting for Partner"
-);
+    alert("Your Room Code: " + room);
 
-}
+    socket.emit("joinRoom", {
+        room,
+        username
+    });
 
-function openJoinModal(){
+    homeScreen.style.display = "none";
+    chatScreen.style.display = "flex";
 
-document.getElementById("joinModal")
-.classList.remove("hidden");
+    roomCodeText.innerText = room;
+};
 
-}
+joinBtn.onclick = () => {
 
-function closeJoinModal(){
+    username = prompt("Enter Your Name");
 
-document.getElementById("joinModal")
-.classList.add("hidden");
+    if (!username) return;
 
-}
+    const enteredRoom = prompt("Enter Room Code");
 
-function joinRoomConfirm(){
+    if (!enteredRoom) return;
 
-const code =
-document.getElementById("joinRoomInput").value;
+    room = enteredRoom;
 
-if(code.trim()==="") return;
+    socket.emit("joinRoom", {
+        room,
+        username
+    });
 
-currentRoom = code;
+    homeScreen.style.display = "none";
+    chatScreen.style.display = "flex";
 
-socket.emit("join-room", currentRoom);
+    roomCodeText.innerText = room;
+};
 
-closeJoinModal();
+sendBtn.onclick = sendMessage;
 
-homePage.classList.add("hidden");
+messageInput.addEventListener("keypress", (e) => {
 
-chatPage.classList.remove("hidden");
+    socket.emit("typing");
 
-chatInputBox.classList.remove("hidden");
-
-addSystemMessage(
-"Connected to Room : " + currentRoom
-);
-
-}
-
-function copyRoomCode(){
-
-navigator.clipboard.writeText(currentRoom);
-
-alert("Room Code Copied");
-
-}
-
-function leaveChat(){
-
-messages.innerHTML = "";
-
-chatPage.classList.add("hidden");
-
-roomPage.classList.add("hidden");
-
-homePage.classList.remove("hidden");
-
-currentRoom = "";
-
-}
-
-function closeChat(){
-
-location.reload();
-
-}
-
-function openContacts(){
-
-alert("Contacts Feature Coming Soon");
-
-}
-
-function sendMessage(){
-
-const input =
-document.getElementById("messageInput");
-
-const msg = input.value.trim();
-
-if(msg==="") return;
-
-addMessage(msg,"you");
-
-socket.emit("send-message",{
-room:currentRoom,
-message:msg
+    if (e.key === "Enter") {
+        sendMessage();
+    }
 });
 
-input.value="";
+function sendMessage() {
 
+    const message = messageInput.value.trim();
+
+    if (message === "") return;
+
+    socket.emit("sendMessage", {
+        room,
+        message
+    });
+
+    messageInput.value = "";
 }
 
-socket.on("receive-message",(data)=>{
+socket.on("receiveMessage", (data) => {
 
-if(data.type==="system"){
+    const div = document.createElement("div");
 
-addSystemMessage(data.text);
+    div.classList.add("message");
 
-}else{
+    if (data.username === username) {
+        div.classList.add("myMessage");
+    } else {
+        div.classList.add("otherMessage");
+    }
 
-addMessage(data.text,"partner");
+    div.innerHTML = `
+        <small>${data.username}</small>
+        <p>${data.message}</p>
+        <span>${data.time}</span>
+    `;
 
-}
+    messages.appendChild(div);
 
+    messages.scrollTop = messages.scrollHeight;
 });
 
-function addMessage(text,type){
+socket.on("typing", (data) => {
 
-const div =
-document.createElement("div");
+    typingText.innerText = `${data.username} is typing...`;
 
-div.classList.add("message");
-
-div.classList.add(type);
-
-div.innerText = text;
-
-messages.appendChild(div);
-
-scrollBottom();
-
-}
-
-function addSystemMessage(text){
-
-const div =
-document.createElement("div");
-
-div.classList.add("message");
-
-div.classList.add("system");
-
-div.innerText = text;
-
-messages.appendChild(div);
-
-scrollBottom();
-
-}
-
-function scrollBottom(){
-
-messages.scrollTop =
-messages.scrollHeight;
-
-}
-
-document
-.getElementById("messageInput")
-.addEventListener("keydown",(e)=>{
-
-if(e.key==="Enter"){
-
-sendMessage();
-
-}
-
+    setTimeout(() => {
+        typingText.innerText = "";
+    }, 2000);
 });
 
-document
-.getElementById("messageInput")
-.addEventListener("input",()=>{
+socket.on("onlineUsers", (users) => {
 
-socket.emit("typing");
-
+    onlineUsers.innerText = "Online: " + users.join(", ");
 });
 
-socket.on("typing",()=>{
+socket.on("userJoined", (data) => {
 
-document.getElementById(
-"typingIndicator"
-).innerText = "Typing...";
+    const div = document.createElement("div");
 
-clearTimeout(window.typingTimeout);
+    div.classList.add("systemMessage");
 
-window.typingTimeout =
-setTimeout(()=>{
+    div.innerText = `${data.username} joined the chat`;
 
-document.getElementById(
-"typingIndicator"
-).innerText = "";
-
-},1000);
-
+    messages.appendChild(div);
 });
+
+socket.on("userLeft", (data) => {
+
+    const div = document.createElement("div");
+
+    div.classList.add("systemMessage");
+
+    div.innerText =
+        `${data.username} left chat • Last seen ${data.lastSeen}`;
+
+    messages.appendChild(div);
+});
+
+socket.on("oldMessages", (oldMsgs) => {
+
+    messages.innerHTML = "";
+
+    oldMsgs.forEach((data) => {
+
+        const div = document.createElement("div");
+
+        div.classList.add("message");
+
+        if (data.username === username) {
+            div.classList.add("myMessage");
+        } else {
+            div.classList.add("otherMessage");
+        }
+
+        div.innerHTML = `
+            <small>${data.username}</small>
+            <p>${data.message}</p>
+            <span>${data.time}</span>
+        `;
+
+        messages.appendChild(div);
+    });
+
+    messages.scrollTop = messages.scrollHeight;
+});
+
+leaveBtn.onclick = () => {
+
+    location.reload();
+};
